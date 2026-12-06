@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070A">
+<meta name="description" content="笨骨工作室 · 灵动岛，让通知住进屏幕顶端。音乐、充电、消息，一切都在岛上。">
+<title>笨骨工作室 · 灵动岛</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#05070A;
+    --panel:#0B1118;
+    --line:rgba(84,232,204,.14);
+    --cyan:#54E8CC;
+    --cyan-dim:#2A7F73;
+    --text:#EAF7F4;
+    --muted:#7E8A99;
+    --pink:#FF5E7E;
+    --green:#3DDC84;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      linear-gradient(rgba(84,232,204,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(84,232,204,.045) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 50% 30%,#000 0%,transparent 78%);
+    pointer-events:none;z-index:0;
+  }
+  body::after{
+    content:"";
+    position:fixed;inset:0;
+    background:radial-gradient(900px 500px at 50% -10%,rgba(84,232,204,.13),transparent 65%);
+    pointer-events:none;z-index:0;
+  }
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 22px}
+  a{color:inherit;text-decoration:none}
+
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:rgba(5,7,10,.72);
+    border-bottom:1px solid transparent;
+    transition:border-color .3s,background .3s;
+  }
+  nav.scrolled{border-bottom-color:var(--line);background:rgba(5,7,10,.9)}
+  .nav-in{max-width:1080px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:14px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+  .logo svg{width:26px;height:26px}
+  .nav-links{margin-left:auto;display:flex;gap:26px;font-size:14px;color:var(--muted)}
+  .nav-links a{transition:color .2s}
+  .nav-links a:hover{color:var(--cyan)}
+  @media(max-width:720px){.nav-links{display:none}}
+
+  header{padding:150px 0 90px;position:relative}
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.18em;color:var(--cyan);
+    border:1px solid var(--line);border-radius:999px;
+    padding:7px 14px;background:rgba(84,232,204,.05);
+  }
+  .tag i{width:6px;height:6px;border-radius:50%;background:var(--cyan);display:inline-block;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(84,232,204,.5)}50%{opacity:.5;box-shadow:0 0 0 6px rgba(84,232,204,0)}}
+
+  h1{
+    font-size:clamp(40px,9vw,76px);
+    line-height:1.05;letter-spacing:-.02em;font-weight:800;
+    margin:26px 0 20px;
+    background:linear-gradient(120deg,#fff 15%,#9ff5e5 55%,#54E8CC 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lead{color:var(--muted);font-size:clamp(15px,2.4vw,18px);max-width:560px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+  .btn{
+    padding:14px 26px;border-radius:14px;font-size:14.5px;font-weight:600;
+    transition:transform .18s,box-shadow .18s,background .18s;
+    display:inline-flex;align-items:center;gap:9px;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{
+    background:linear-gradient(120deg,#54E8CC,#3ec9b2);color:#04120f;
+    box-shadow:0 8px 30px rgba(84,232,204,.25);
+  }
+  .btn-primary:hover{box-shadow:0 10px 36px rgba(84,232,204,.4)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.03)}
+  .btn-ghost:hover{background:rgba(84,232,204,.07)}
+
+  /* island demo */
+  .stage{display:flex;justify-content:center;margin:64px 0 10px;perspective:900px}
+  .island{
+    width:min(340px,86vw);height:64px;border-radius:32px;
+    background:#000;border:1px solid rgba(255,255,255,.06);
+    box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 1px rgba(84,232,204,.04);
+    position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    animation:island-morph 7s ease-in-out infinite;
+  }
+  @keyframes island-morph{
+    0%,12%{width:min(340px,86vw);height:64px;border-radius:32px}
+    20%,34%{width:min(150px,40vw);height:38px;border-radius:19px}
+    42%,56%{width:min(340px,86vw);height:64px;border-radius:26px}
+    64%,78%{width:min(330px,84vw);height:118px;border-radius:34px}
+    84%,100%{width:min(340px,86vw);height:64px;border-radius:32px}
+  }
+  .isl-in{display:flex;align-items:center;gap:14px;padding:0 18px;opacity:0;animation:fade-swap 7s infinite}
+  @keyframes fade-swap{0%,14%{opacity:0}22%,36%{opacity:1}42%{opacity:0}100%{opacity:0}}
+  .dotwave{display:flex;gap:4px;align-items:flex-end;height:18px}
+  .dotwave span{width:3px;border-radius:2px;background:var(--cyan);animation:wave 1s ease-in-out infinite}
+  .dotwave span:nth-child(2){animation-delay:.15s;background:#4a5680}
+  .dotwave span:nth-child(3){animation-delay:.3s;background:#4a5680}
+  .dotwave span:nth-child(4){animation-delay:.45s}
+  @keyframes wave{0%,100%{height:5px}50%{height:16px}}
+  .isl-txt{font-size:12px;color:#dfe9ff;white-space:nowrap}
+  .isl-sub{font-size:10px;color:#7E8A99;display:block;margin-top:1px}
+  .isl-badge{
+    font-size:10px;padding:3px 8px;border-radius:999px;
+    background:rgba(84,232,204,.18);color:var(--cyan);
+  }
+
+  section{padding:90px 0;position:relative}
+  .sec-head{margin-bottom:44px}
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--cyan);opacity:.8}
+  h2{font-size:clamp(26px,4.4vw,38px);letter-spacing:-.01em;margin-top:12px;font-weight:750}
+  .sec-head p{color:var(--muted);margin-top:12px;max-width:620px;font-size:15px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .card{
+    background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:20px;padding:26px;
+    transition:transform .25s,border-color .25s,background .25s;
+    position:relative;overflow:hidden;
+  }
+  .card:hover{transform:translateY(-4px);border-color:rgba(84,232,204,.38);background:rgba(84,232,204,.05)}
+  .card .ic{
+    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    background:rgba(84,232,204,.1);border:1px solid rgba(84,232,204,.2);margin-bottom:18px;
+  }
+  .card h3{font-size:17px;margin-bottom:8px;font-weight:650}
+  .card p{color:var(--muted);font-size:13.5px;line-height:1.7}
+  .card .num{
+    position:absolute;right:18px;top:14px;font-size:11px;color:rgba(84,232,204,.4);
+    font-family:ui-monospace,monospace;
+  }
+
+  .split{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+  @media(max-width:820px){.split{grid-template-columns:1fr;gap:26px}}
+  .feat-list{list-style:none;display:grid;gap:16px}
+  .feat-list li{display:flex;gap:14px;align-items:flex-start}
+  .tick{
+    flex:0 0 22px;height:22px;border-radius:50%;
+    background:rgba(61,220,132,.14);color:var(--green);
+    display:grid;place-items:center;font-size:12px;margin-top:2px;
+  }
+  .feat-list strong{font-weight:600;font-size:14.5px}
+  .feat-list span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+
+  .panel{
+    border:1px solid var(--line);border-radius:22px;padding:26px;
+    background:linear-gradient(160deg,rgba(84,232,204,.07),rgba(255,255,255,.01));
+  }
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#9ff5e5}
+  .code .k{color:#7E8A99}
+  .kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--muted)}
+  .kv b{font-weight:600;color:var(--text)}
+
+  .download{
+    display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;
+    border:1px solid rgba(84,232,204,.28);border-radius:24px;padding:30px;
+    background:
+      radial-gradient(600px 200px at 0% 0%,rgba(84,232,204,.15),transparent 60%),
+      linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+  }
+  @media(max-width:680px){.download{grid-template-columns:1fr}}
+  .download h3{font-size:22px;margin-bottom:8px}
+  .download p{color:var(--muted);font-size:13.5px}
+  .meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:12px;color:var(--muted)}
+  .meta b{color:var(--cyan);font-weight:600}
+
+  footer{padding:52px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;align-items:center}
+  .foot .brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:600}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  .glow-line{height:1px;background:linear-gradient(90deg,transparent,rgba(84,232,204,.6),transparent);margin:0}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="14" width="40" height="20" rx="10" fill="none" stroke="#54E8CC" stroke-width="2.4"/>
+        <circle cx="17" cy="24" r="4" fill="#54E8CC"/>
+        <rect x="26" y="21.5" width="12" height="5" rx="2.5" fill="rgba(234,247,244,.35)"/>
+      </svg>
+      笨骨工作室
+    </a>
+    <div class="nav-links">
+      <a href="#island">灵动岛</a>
+      <a href="#features">功能</a>
+      <a href="#download">下载</a>
+      <a href="#about">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap" id="top">
+  <header>
+    <div class="tag"><i></i>BENGU STUDIO · ISLAND OS 1.0</div>
+    <h1>让通知<br>住进屏幕顶端</h1>
+    <p class="lead">灵动岛把音乐、充电、消息收进一颗胶囊。不打扰，但一直在。来自笨骨工作室的安卓原生实现。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#download">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
+        获取 APK
+      </a>
+      <a class="btn btn-ghost" href="#features">看看能做什么</a>
+    </div>
+
+    <div class="stage">
+      <div class="island">
+        <div class="isl-in">
+          <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#101422"/><circle cx="15" cy="15" r="4" fill="#54E8CC"/></svg>
+          <div class="isl-txt">夜航星<span class="isl-sub">本机播放器</span></div>
+          <div class="dotwave"><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="island">
+    <div class="sec-head reveal">
+      <div class="eyebrow">01 / THE ISLAND</div>
+      <h2>不是通知栏，是屏幕的一部分</h2>
+      <p>待机时只是一颗黑色胶囊，和摄像头融为一体。有内容时横向展开，最多同时并排三个活动，处理完自动收回。</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal"><span class="num">01</span>
+        <div class="ic">🎵</div><h3>音乐在岛上</h3>
+        <p>专辑封面旋转、歌名、进度条，展开就能切歌和暂停。任何播放器播放时自动上岛。</p>
+      </div>
+      <div class="card reveal"><span class="num">02</span>
+        <div class="ic">⚡</div><h3>充电看得见</h3>
+        <p>插上电源自动亮起，识别快充与超级快充，显示实时功率、电池温度和电量环。</p>
+      </div>
+      <div class="card reveal"><span class="num">03</span>
+        <div class="ic">💬</div><h3>消息不打断</h3>
+        <p>微信、短信等通知短暂上岛，展开可看最近三条，点击直接跳回原通知。</p>
+      </div>
+      <div class="card reveal"><span class="num">04</span>
+        <div class="ic">◍</div><h3>超级岛并排</h3>
+        <p>音乐、电量、消息三列同屏，一眼看清当前状态。点击整颗胶囊即可进入设置。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="split">
+      <div class="reveal">
+        <div class="eyebrow">02 / DETAILS</div>
+        <h2 style="margin-bottom:26px">为长期使用做的细节</h2>
+        <ul class="feat-list">
+          <li><span class="tick">✓</span><div><strong>前台服务常驻</strong><span>重启手机后自动恢复，不依赖后台保活技巧。</span></div></li>
+          <li><span class="tick">✓</span><div><strong>位置与宽度可调</strong><span>顶部偏移、岛宽度都能改，适配不同挖孔和状态栏高度。</span></div></li>
+          <li><span class="tick">✓</span><div><strong>风格可选</strong><span>莱茵 PV 风格 / 经典逐字启动动画，音效可关。</span></div></li>
+          <li><span class="tick">✓</span><div><strong>原生绘制</strong><span>整颗岛由 Canvas 自绘，形变动画没有图片素材，包体不到 100 KB。</span></div></li>
+        </ul>
+      </div>
+      <div class="panel reveal">
+        <div class="code">
+          <div><span class="k">// island.config</span></div>
+          <div>position&nbsp;=&nbsp;<span style="color:#54E8CC">top-center</span></div>
+          <div>shape&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;<span style="color:#54E8CC">capsule</span></div>
+          <div>radius&nbsp;&nbsp;&nbsp;=&nbsp;<span style="color:#54E8CC">38dp</span></div>
+          <div>modes&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;<span style="color:#54E8CC">[music, charge, msg]</span></div>
+        </div>
+        <div style="margin-top:18px">
+          <div class="kv"><span>启动动画</span><b>40 秒 · 两段</b></div>
+          <div class="kv"><span>支持系统</span><b>Android 8.0+</b></div>
+          <div class="kv"><span>APK 体积</span><b>&lt; 100 KB</b></div>
+          <div class="kv"><span>后台常驻</span><b>前台服务</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="download reveal">
+      <div>
+        <div class="eyebrow">03 / DOWNLOAD</div>
+        <h3>灵动岛 1.0</h3>
+        <p>完整版：口令启动、系统检查流程、音乐 / 充电 / 消息上岛、超级岛面板。</p>
+        <div class="meta">
+          <span>版本 <b>1.0</b></span>
+          <span>大小 <b>约 46 KB</b></span>
+          <span>要求 <b>Android 8.0+</b></span>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="island.apk" download>下载 APK</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head reveal">
+      <div class="eyebrow">04 / STUDIO</div>
+      <h2>笨骨工作室</h2>
+      <p>一个做小工具和界面实验的工作室。我们喜欢把复杂的东西藏进一颗小小的胶囊里。</p>
+    </div>
+    <div class="panel reveal">
+      <div class="kv"><span>工作室</span><b>笨骨工作室 / BENGU STUDIO</b></div>
+      <div class="kv"><span>产品线</span><b>灵动岛 · 超级岛</b></div>
+      <div class="kv"><span>联系</span><b>通过 App 内反馈</b></div>
+      <div class="kv"><span>版权</span><b>© 2026 BENGU STUDIO</b></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 48 48"><rect x="4" y="14" width="40" height="20" rx="10" fill="none" stroke="#54E8CC" stroke-width="2.4"/><circle cx="17" cy="24" r="4" fill="#54E8CC"/></svg>
+      笨骨工作室
+    </div>
+    <div>© 2026 BENGU STUDIO · 保留所有权利</div>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 10), {passive:true});
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
